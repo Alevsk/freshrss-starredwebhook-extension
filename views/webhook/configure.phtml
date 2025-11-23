@@ -1,0 +1,157 @@
+<div class="post">
+    <h1><?= _t('ext.starred_webhook.configuration.title') ?></h1>
+
+    <form method="post" action="<?= _url('webhook', 'configure') ?>" class="webhook-config-form">
+        <input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>" />
+
+        <fieldset>
+            <legend><?= _t('ext.starred_webhook.configuration.webhook_settings') ?></legend>
+
+            <div class="form-group">
+                <label class="group-name" for="webhook_enabled">
+                    <?= _t('ext.starred_webhook.configuration.enabled') ?>
+                </label>
+                <div class="group-controls">
+                    <input type="checkbox"
+                           id="webhook_enabled"
+                           name="enabled"
+                           value="1"
+                           <?= $this->enabled ? 'checked="checked"' : '' ?> />
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.enabled_help') ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="group-name" for="webhook_url">
+                    <?= _t('ext.starred_webhook.configuration.webhook_url') ?>
+                </label>
+                <div class="group-controls">
+                    <input type="url"
+                           id="webhook_url"
+                           name="webhook_url"
+                           class="webhook-config-input"
+                           placeholder="https://webhook.site/your-unique-id"
+                           value="<?= htmlspecialchars($this->webhook_url) ?>" />
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.webhook_url_help') ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="group-name" for="ssl_verify_peer">
+                    <?= _t('ext.starred_webhook.configuration.ssl_verify_peer') ?>
+                </label>
+                <div class="group-controls">
+                    <input type="checkbox"
+                           id="ssl_verify_peer"
+                           name="ssl_verify_peer"
+                           value="1"
+                           <?= $this->ssl_verify_peer ? 'checked="checked"' : '' ?> />
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.ssl_verify_peer_help') ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="group-name" for="ssl_verify_host">
+                    <?= _t('ext.starred_webhook.configuration.ssl_verify_host') ?>
+                </label>
+                <div class="group-controls">
+                    <input type="checkbox"
+                           id="ssl_verify_host"
+                           name="ssl_verify_host"
+                           value="1"
+                           <?= $this->ssl_verify_host ? 'checked="checked"' : '' ?> />
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.ssl_verify_host_help') ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="group-name" for="http_method">
+                    <?= _t('ext.starred_webhook.configuration.http_method') ?>
+                </label>
+                <div class="group-controls">
+                    <select id="http_method" name="http_method">
+                        <option value="GET" <?= $this->http_method === 'GET' ? 'selected' : '' ?>>GET</option>
+                        <option value="POST" <?= $this->http_method === 'POST' ? 'selected' : '' ?>>POST</option>
+                        <option value="PUT" <?= $this->http_method === 'PUT' ? 'selected' : '' ?>>PUT</option>
+                    </select>
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.http_method_help') ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="group-name" for="custom_headers">
+                    <?= _t('ext.starred_webhook.configuration.custom_headers') ?>
+                </label>
+                <div class="group-controls">
+                    <textarea id="custom_headers"
+                              name="custom_headers"
+                              class="webhook-config-input"
+                              rows="4"
+                              placeholder="Authorization: Bearer your-token&#10;X-Custom-Header: value"><?= htmlspecialchars($this->custom_headers) ?></textarea>
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.custom_headers_help') ?>
+                    </span>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend><?= _t('ext.starred_webhook.configuration.test') ?></legend>
+
+            <div class="form-group">
+                <div class="group-controls">
+                    <div class="webhook-test-section">
+                        <button type="button" id="test-webhook" class="btn">
+                            <?= _t('ext.starred_webhook.configuration.test_webhook') ?>
+                        </button>
+                        <span id="test-result" class="webhook-test-result"></span>
+                    </div>
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.test_help') ?>
+                    </span>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend><?= _t('ext.starred_webhook.configuration.payload_format') ?></legend>
+            <div class="form-group">
+                <p class="webhook-payload-description"><?= _t('ext.starred_webhook.configuration.payload_description') ?></p>
+                <pre class="webhook-payload-example"><code>{
+  "event": "article_starred" or "article_unstarred",
+  "timestamp": 1234567890,
+  "article": {
+    "id": "abc123",
+    "title": "Article Title",
+    "link": "https://example.com/article",
+    "author": "Author Name",
+    "content": "Article content...",
+    "feed_id": 123,
+    "feed_name": "Feed Name",
+    "date": 1234567890,
+    "tags": ["tag1", "tag2"]
+  }
+}</code></pre>
+            </div>
+        </fieldset>
+
+        <p class="buttons">
+            <button type="submit" class="btn btn-important">
+                <?= _t('gen.action.submit') ?>
+            </button>
+            <button type="reset" class="btn">
+                <?= _t('gen.action.cancel') ?>
+            </button>
+        </p>
+    </form>
+</div>

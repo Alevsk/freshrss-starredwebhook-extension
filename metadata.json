@@ -1,0 +1,8 @@
+{
+  "name": "Starred Webhook",
+  "author": "Custom Development",
+  "description": "Send webhooks when articles are starred or unstarred",
+  "version": 1.0,
+  "entrypoint": "StarredWebhook",
+  "type": "user"
+}

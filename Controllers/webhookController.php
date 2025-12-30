@@ -89,6 +89,7 @@ class FreshExtension_webhook_Controller extends FreshRSS_ActionController {
             'feed_name' => 'Test Feed',
             'date' => time(),
             'tags' => ['test', 'webhook'],
+            'labels' => ['books', 'memes'],
         ];
 
         $success = $extension->sendWebhook($test_data, true);

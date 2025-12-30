@@ -51,6 +51,9 @@ class StarredWebhookExtension extends Minz_Extension {
                 // Fetch full entry data from database
                 $entry = $entryDAO->searchById($entry_id);
 
+                // Fetch checked labels for the entry
+                $labels = $this->getEntryLabels($entry_id);
+
                 if ($entry) {
                     // Prepare article data for webhook
                     $article_data = [
@@ -63,6 +66,7 @@ class StarredWebhookExtension extends Minz_Extension {
                         'feed_name' => $entry->feed(true) ? $entry->feed(true)->name() : '',
                         'date' => $entry->date(true),
                         'tags' => $entry->tags(),
+                        'labels' => $labels,
                     ];
 
                     // Send webhook
@@ -146,6 +150,7 @@ class StarredWebhookExtension extends Minz_Extension {
                 'feed_name' => $entry_data['feed_name'] ?? '',
                 'date' => $entry_data['date'] ?? null,
                 'tags' => $entry_data['tags'] ?? [],
+                'labels' => $entry_data['labels'] ?? [],
             ]
         ];
 
@@ -208,4 +213,34 @@ class StarredWebhookExtension extends Minz_Extension {
             return false;
         }
     }
+
+    /**
+     * Get custom labels for an entry
+     * @param string $entry_id Entry ID
+     * @return array Array of label objects with name
+     */
+    private function getEntryLabels($entry_id) {
+        try {
+            // Create TagDAO to access labels
+            $tagDAO = FreshRSS_Factory::createTagDao();
+            
+            // Get tags (labels) for this entry
+            $tags = $tagDAO->getTagsForEntry($entry_id);
+            
+            // Format labels as simple string array
+            $labels = [];
+            foreach ($tags as $tag) {
+                if (is_array($tag) && !empty($tag['checked']) && isset($tag['name'])) {
+                    $labels[] = $tag['name'];
+                }
+            }
+            
+            return $labels;
+            
+        } catch (Exception $e) {
+            Minz_Log::warning('StarredWebhook: Error getting labels: ' . $e->getMessage());
+            return array();
+        }
+    }
+
 }

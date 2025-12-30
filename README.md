@@ -7,7 +7,7 @@ Send webhook notifications when articles are starred or unstarred in FreshRSS.
 - **Backend-Driven**: Webhooks are sent server-side via FreshRSS's `entries_favorite` hook
 - **Real-time Notifications**: Immediate webhook delivery when articles are starred/unstarred
 - **Customizable**: Configure webhook URL, HTTP method (GET/POST/PUT), and custom headers
-- **Rich Payload**: Includes complete article data (title, link, content, author, feed info, tags)
+- **Rich Payload**: Includes complete article data (title, link, content, author, feed info, tags, labels)
 - **Test Function**: Built-in test webhook sender to verify configuration
 - **Event Types**: Distinguishes between `article_starred` and `article_unstarred` events
 - **Secure**: Supports HTTPS with SSL verification and custom authentication headers
@@ -78,7 +78,8 @@ The extension sends a JSON payload with the following structure:
     "feed_id": 42,
     "feed_name": "Tech News Feed",
     "date": 1699999999,
-    "tags": ["tech", "news"]
+    "tags": ["tech", "news"],
+    "labels": ["engineering", "memes"]
   }
 }
 ```

@@ -11,6 +11,7 @@ Send webhook notifications when articles are starred or unstarred in FreshRSS.
 - **Test Function**: Built-in test webhook sender to verify configuration
 - **Event Types**: Distinguishes between `article_starred` and `article_unstarred` events
 - **Secure**: Supports HTTPS with SSL verification and custom authentication headers
+- **Proxy Support**: Supports HTTP and SOCKS5 proxies (with optional authentication)
 
 ## Installation
 
@@ -57,6 +58,13 @@ Authorization: Bearer your-secret-token
 X-Custom-Header: custom-value
 X-API-Key: your-api-key
 ```
+
+### Proxy (HTTP / SOCKS5)
+If your FreshRSS instance is in a restricted network environment, you can route webhook requests through a proxy:
+- **Proxy Type**: `No proxy`, `HTTP`, or `SOCKS5`
+- **Proxy Host**: Hostname or IP (e.g. `127.0.0.1`)
+- **Proxy Port**: Port (e.g. `8080` for HTTP, `1080` for SOCKS5)
+- **Proxy Username / Password**: Optional proxy authentication credentials
 
 ### Enable/Disable
 Toggle webhook sending on or off without removing configuration.

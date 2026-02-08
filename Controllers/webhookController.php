@@ -36,6 +36,14 @@ class FreshExtension_webhook_Controller extends FreshRSS_ActionController {
             $custom_headers = Minz_Request::paramString('custom_headers');
             $ssl_verify_peer = Minz_Request::paramBoolean('ssl_verify_peer');
             $ssl_verify_host = Minz_Request::paramBoolean('ssl_verify_host');
+            $proxy_type = strtolower(trim(Minz_Request::paramString('proxy_type')));
+            if (!in_array($proxy_type, ['none', 'http', 'socks5'], true)) {
+                $proxy_type = 'none';
+            }
+            $proxy_host = trim(Minz_Request::paramString('proxy_host'));
+            $proxy_port = trim(Minz_Request::paramString('proxy_port'));
+            $proxy_username = Minz_Request::paramString('proxy_username');
+            $proxy_password = Minz_Request::paramString('proxy_password');
 
             // Set all configuration values (automatically saved)
             $extension->setConfig('webhook_url', $webhook_url);
@@ -44,6 +52,11 @@ class FreshExtension_webhook_Controller extends FreshRSS_ActionController {
             $extension->setConfig('custom_headers', $custom_headers);
             $extension->setConfig('ssl_verify_peer', $ssl_verify_peer);
             $extension->setConfig('ssl_verify_host', $ssl_verify_host);
+            $extension->setConfig('proxy_type', $proxy_type);
+            $extension->setConfig('proxy_host', $proxy_host);
+            $extension->setConfig('proxy_port', $proxy_port);
+            $extension->setConfig('proxy_username', $proxy_username);
+            $extension->setConfig('proxy_password', $proxy_password);
 
             Minz_Request::good(_t('ext.starred_webhook.configuration.saved'));
             Minz_Request::forward(['c' => 'webhook', 'a' => 'configure'], true);

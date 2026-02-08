@@ -1,3 +1,48 @@
+<?php
+$extension = Minz_ExtensionManager::findExtension('Starred Webhook');
+
+$webhook_url = '';
+$http_method = 'POST';
+$enabled = false;
+$custom_headers = '';
+$ssl_verify_peer = true;
+$ssl_verify_host = true;
+$proxy_type = 'none';
+$proxy_host = '';
+$proxy_port = '';
+$proxy_username = '';
+$proxy_password = '';
+
+if ($extension !== null) {
+    $config_webhook_url = $extension->getConfig('webhook_url', '');
+    $config_http_method = $extension->getConfig('http_method', 'POST');
+    $config_enabled = $extension->getConfig('enabled', false);
+    $config_custom_headers = $extension->getConfig('custom_headers', '');
+    $config_ssl_verify_peer = $extension->getConfig('ssl_verify_peer', true);
+    $config_ssl_verify_host = $extension->getConfig('ssl_verify_host', true);
+    $config_proxy_type = $extension->getConfig('proxy_type', 'none');
+    $config_proxy_host = $extension->getConfig('proxy_host', '');
+    $config_proxy_port = $extension->getConfig('proxy_port', '');
+    $config_proxy_username = $extension->getConfig('proxy_username', '');
+    $config_proxy_password = $extension->getConfig('proxy_password', '');
+
+    $webhook_url = is_string($config_webhook_url) ? $config_webhook_url : '';
+    $http_method = is_string($config_http_method) ? $config_http_method : 'POST';
+    $enabled = (bool)$config_enabled;
+    $custom_headers = is_string($config_custom_headers) ? $config_custom_headers : '';
+    $ssl_verify_peer = (bool)$config_ssl_verify_peer;
+    $ssl_verify_host = (bool)$config_ssl_verify_host;
+    $proxy_type = is_string($config_proxy_type) ? strtolower($config_proxy_type) : 'none';
+    if (!in_array($proxy_type, ['none', 'http', 'socks5'], true)) {
+        $proxy_type = 'none';
+    }
+    $proxy_host = is_string($config_proxy_host) ? $config_proxy_host : '';
+    $proxy_port = is_string($config_proxy_port) ? $config_proxy_port : '';
+    $proxy_username = is_string($config_proxy_username) ? $config_proxy_username : '';
+    $proxy_password = is_string($config_proxy_password) ? $config_proxy_password : '';
+}
+?>
+
 <div class="post">
     <h1><?= _t('ext.starred_webhook.configuration.title') ?></h1>
 
@@ -16,7 +61,7 @@
                            id="webhook_enabled"
                            name="enabled"
                            value="1"
-                           <?= $this->enabled ? 'checked="checked"' : '' ?> />
+                           <?= $enabled ? 'checked="checked"' : '' ?> />
                     <span class="help-text">
                         <?= _t('ext.starred_webhook.configuration.enabled_help') ?>
                     </span>
@@ -33,7 +78,7 @@
                            name="webhook_url"
                            class="webhook-config-input"
                            placeholder="https://webhook.site/your-unique-id"
-                           value="<?= htmlspecialchars($this->webhook_url) ?>" />
+                           value="<?= htmlspecialchars($webhook_url) ?>" />
                     <span class="help-text">
                         <?= _t('ext.starred_webhook.configuration.webhook_url_help') ?>
                     </span>
@@ -49,7 +94,7 @@
                            id="ssl_verify_peer"
                            name="ssl_verify_peer"
                            value="1"
-                           <?= $this->ssl_verify_peer ? 'checked="checked"' : '' ?> />
+                           <?= $ssl_verify_peer ? 'checked="checked"' : '' ?> />
                     <span class="help-text">
                         <?= _t('ext.starred_webhook.configuration.ssl_verify_peer_help') ?>
                     </span>
@@ -65,7 +110,7 @@
                            id="ssl_verify_host"
                            name="ssl_verify_host"
                            value="1"
-                           <?= $this->ssl_verify_host ? 'checked="checked"' : '' ?> />
+                           <?= $ssl_verify_host ? 'checked="checked"' : '' ?> />
                     <span class="help-text">
                         <?= _t('ext.starred_webhook.configuration.ssl_verify_host_help') ?>
                     </span>
@@ -78,9 +123,9 @@
                 </label>
                 <div class="group-controls">
                     <select id="http_method" name="http_method">
-                        <option value="GET" <?= $this->http_method === 'GET' ? 'selected' : '' ?>>GET</option>
-                        <option value="POST" <?= $this->http_method === 'POST' ? 'selected' : '' ?>>POST</option>
-                        <option value="PUT" <?= $this->http_method === 'PUT' ? 'selected' : '' ?>>PUT</option>
+                        <option value="GET" <?= $http_method === 'GET' ? 'selected' : '' ?>>GET</option>
+                        <option value="POST" <?= $http_method === 'POST' ? 'selected' : '' ?>>POST</option>
+                        <option value="PUT" <?= $http_method === 'PUT' ? 'selected' : '' ?>>PUT</option>
                     </select>
                     <span class="help-text">
                         <?= _t('ext.starred_webhook.configuration.http_method_help') ?>
@@ -97,9 +142,95 @@
                               name="custom_headers"
                               class="webhook-config-input"
                               rows="4"
-                              placeholder="Authorization: Bearer your-token&#10;X-Custom-Header: value"><?= htmlspecialchars($this->custom_headers) ?></textarea>
+                              placeholder="Authorization: Bearer your-token&#10;X-Custom-Header: value"><?= htmlspecialchars($custom_headers) ?></textarea>
                     <span class="help-text">
                         <?= _t('ext.starred_webhook.configuration.custom_headers_help') ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="group-name" for="proxy_type">
+                    <?= _t('ext.starred_webhook.configuration.proxy_type') ?>
+                </label>
+                <div class="group-controls">
+                    <select id="proxy_type" name="proxy_type">
+                        <option value="none" <?= $proxy_type === 'none' ? 'selected' : '' ?>><?= _t('ext.starred_webhook.configuration.proxy_type_none') ?></option>
+                        <option value="http" <?= $proxy_type === 'http' ? 'selected' : '' ?>>HTTP</option>
+                        <option value="socks5" <?= $proxy_type === 'socks5' ? 'selected' : '' ?>>SOCKS5</option>
+                    </select>
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.proxy_type_help') ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="group-name" for="proxy_host">
+                    <?= _t('ext.starred_webhook.configuration.proxy_host') ?>
+                </label>
+                <div class="group-controls">
+                    <input type="text"
+                           id="proxy_host"
+                           name="proxy_host"
+                           class="webhook-config-input"
+                           placeholder="127.0.0.1"
+                           value="<?= htmlspecialchars($proxy_host) ?>" />
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.proxy_host_help') ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="group-name" for="proxy_port">
+                    <?= _t('ext.starred_webhook.configuration.proxy_port') ?>
+                </label>
+                <div class="group-controls">
+                    <input type="number"
+                           id="proxy_port"
+                           name="proxy_port"
+                           class="webhook-config-input"
+                           min="1"
+                           max="65535"
+                           placeholder="1080"
+                           value="<?= htmlspecialchars($proxy_port) ?>" />
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.proxy_port_help') ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="group-name" for="proxy_username">
+                    <?= _t('ext.starred_webhook.configuration.proxy_username') ?>
+                </label>
+                <div class="group-controls">
+                    <input type="text"
+                           id="proxy_username"
+                           name="proxy_username"
+                           class="webhook-config-input"
+                           autocomplete="off"
+                           value="<?= htmlspecialchars($proxy_username) ?>" />
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.proxy_username_help') ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="group-name" for="proxy_password">
+                    <?= _t('ext.starred_webhook.configuration.proxy_password') ?>
+                </label>
+                <div class="group-controls">
+                    <input type="password"
+                           id="proxy_password"
+                           name="proxy_password"
+                           class="webhook-config-input"
+                           autocomplete="new-password"
+                           value="<?= htmlspecialchars($proxy_password) ?>" />
+                    <span class="help-text">
+                        <?= _t('ext.starred_webhook.configuration.proxy_password_help') ?>
                     </span>
                 </div>
             </div>

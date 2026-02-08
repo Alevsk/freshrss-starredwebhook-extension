@@ -100,7 +100,10 @@
 }
 
 /* Input field consistency */
-.webhook-config-form input[type="url"] {
+.webhook-config-form input[type="url"],
+.webhook-config-form input[type="text"],
+.webhook-config-form input[type="number"],
+.webhook-config-form input[type="password"] {
     padding: 6px 10px;
     border: 1px solid #ccc;
     border-radius: 3px;

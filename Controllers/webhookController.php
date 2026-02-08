@@ -36,6 +36,14 @@ class FreshExtension_webhook_Controller extends FreshRSS_ActionController {
             $custom_headers = Minz_Request::paramString('custom_headers');
             $ssl_verify_peer = Minz_Request::paramBoolean('ssl_verify_peer');
             $ssl_verify_host = Minz_Request::paramBoolean('ssl_verify_host');
+            $proxy_type = strtolower(trim(Minz_Request::paramString('proxy_type')));
+            if (!in_array($proxy_type, ['none', 'http', 'socks5'], true)) {
+                $proxy_type = 'none';
+            }
+            $proxy_host = trim(Minz_Request::paramString('proxy_host'));
+            $proxy_port = trim(Minz_Request::paramString('proxy_port'));
+            $proxy_username = Minz_Request::paramString('proxy_username');
+            $proxy_password = Minz_Request::paramString('proxy_password');
 
             // Set all configuration values (automatically saved)
             $extension->setConfig('webhook_url', $webhook_url);
@@ -44,26 +52,18 @@ class FreshExtension_webhook_Controller extends FreshRSS_ActionController {
             $extension->setConfig('custom_headers', $custom_headers);
             $extension->setConfig('ssl_verify_peer', $ssl_verify_peer);
             $extension->setConfig('ssl_verify_host', $ssl_verify_host);
+            $extension->setConfig('proxy_type', $proxy_type);
+            $extension->setConfig('proxy_host', $proxy_host);
+            $extension->setConfig('proxy_port', $proxy_port);
+            $extension->setConfig('proxy_username', $proxy_username);
+            $extension->setConfig('proxy_password', $proxy_password);
 
             Minz_Request::good(_t('ext.starred_webhook.configuration.saved'));
             Minz_Request::forward(['c' => 'webhook', 'a' => 'configure'], true);
         }
 
-        // Load current configuration with type safety
-        $webhook_url = $extension->getConfig('webhook_url', '');
-        $http_method = $extension->getConfig('http_method', 'POST');
-        $enabled = $extension->getConfig('enabled', false);
-        $custom_headers = $extension->getConfig('custom_headers', '');
-        $ssl_verify_peer = $extension->getConfig('ssl_verify_peer', true);  // Default: true (secure)
-        $ssl_verify_host = $extension->getConfig('ssl_verify_host', true);  // Default: true (secure)
-
-        // Ensure values are the correct type
-        $this->view->webhook_url = is_string($webhook_url) ? $webhook_url : '';
-        $this->view->http_method = is_string($http_method) ? $http_method : 'POST';
-        $this->view->enabled = (bool)$enabled;
-        $this->view->custom_headers = is_string($custom_headers) ? $custom_headers : '';
-        $this->view->ssl_verify_peer = (bool)$ssl_verify_peer;
-        $this->view->ssl_verify_host = (bool)$ssl_verify_host;
+        // Configuration values are loaded directly in the view to avoid
+        // dynamic FreshRSS_View properties (deprecated in newer PHP versions).
     }
 
     /**

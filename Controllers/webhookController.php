@@ -49,21 +49,8 @@ class FreshExtension_webhook_Controller extends FreshRSS_ActionController {
             Minz_Request::forward(['c' => 'webhook', 'a' => 'configure'], true);
         }
 
-        // Load current configuration with type safety
-        $webhook_url = $extension->getConfig('webhook_url', '');
-        $http_method = $extension->getConfig('http_method', 'POST');
-        $enabled = $extension->getConfig('enabled', false);
-        $custom_headers = $extension->getConfig('custom_headers', '');
-        $ssl_verify_peer = $extension->getConfig('ssl_verify_peer', true);  // Default: true (secure)
-        $ssl_verify_host = $extension->getConfig('ssl_verify_host', true);  // Default: true (secure)
-
-        // Ensure values are the correct type
-        $this->view->webhook_url = is_string($webhook_url) ? $webhook_url : '';
-        $this->view->http_method = is_string($http_method) ? $http_method : 'POST';
-        $this->view->enabled = (bool)$enabled;
-        $this->view->custom_headers = is_string($custom_headers) ? $custom_headers : '';
-        $this->view->ssl_verify_peer = (bool)$ssl_verify_peer;
-        $this->view->ssl_verify_host = (bool)$ssl_verify_host;
+        // Configuration values are loaded directly in the view to avoid
+        // dynamic FreshRSS_View properties (deprecated in newer PHP versions).
     }
 
     /**
